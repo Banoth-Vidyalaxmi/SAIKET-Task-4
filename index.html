@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Number Guessing Game</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --success: #4cc9f0;
+            --warning: #f8961e;
+            --danger: #f72585;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --correct: #2a9d8f;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: var(--light);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 600px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        header {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 25px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .game-container {
+            padding: 30px;
+        }
+        
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+        }
+        
+        .info-item {
+            text-align: center;
+        }
+        
+        .info-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-bottom: 5px;
+        }
+        
+        .info-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .guess-count {
+            color: var(--success);
+        }
+        
+        .range {
+            color: var(--warning);
+        }
+        
+        .input-section {
+            margin-bottom: 25px;
+        }
+        
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+        
+        input {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        input:focus {
+            outline: 3px solid var(--primary);
+        }
+        
+        button {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .feedback {
+            min-height: 80px;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.1);
+            transition: all 0.3s;
+        }
+        
+        .feedback.correct {
+            background: var(--correct);
+            color: white;
+        }
+        
+        .feedback.high {
+            background: var(--warning);
+            color: white;
+        }
+        
+        .feedback.low {
+            background: var(--success);
+            color: white;
+        }
+        
+        .guesses-history {
+            margin-top: 25px;
+        }
+        
+        .history-title {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .history-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            max-height: 120px;
+            overflow-y: auto;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+        
+        .guess-bubble {
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .guess-bubble.high {
+            background: var(--warning);
+        }
+        
+        .guess-bubble.low {
+            background: var(--success);
+        }
+        
+        .guess-bubble.correct {
+            background: var(--correct);
+        }
+        
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .actions button {
+            flex: 1;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .game-info {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .input-group {
+                flex-direction: column;
+            }
+        }
+        
+        /* Animation for correct guess */
+        @keyframes celebrate {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .celebrate {
+            animation: celebrate 0.5s ease-in-out 3;
+        }
+        
+        /* Pulse animation for new game */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-gamepad"></i> Number Guessing Game</h1>
+            <p class="subtitle">Guess the number between 1 and 100!</p>
+        </header>
+        
+        <div class="game-container">
+            <div class="game-info">
+                <div class="info-item">
+                    <div class="info-label">Guesses</div>
+                    <div class="info-value guess-count" id="guess-count">0</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Range</div>
+                    <div class="info-value range">1 - 100</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Status</div>
+                    <div class="info-value" id="game-status">Playing</div>
+                </div>
+            </div>
+            
+            <div class="input-section">
+                <div class="input-group">
+                    <input type="number" id="guess-input" min="1" max="100" placeholder="Enter your guess (1-100)" required>
+                    <button id="guess-btn" class="btn-primary">
+                        <i class="fas fa-paper-plane"></i> Guess
+                    </button>
+                </div>
+            </div>
+            
+            <div class="feedback" id="feedback">
+                Enter a number and click Guess to start!
+            </div>
+            
+            <div class="guesses-history">
+                <div class="history-title">
+                    <i class="fas fa-history"></i> Your Guesses
+                </div>
+                <div class="history-list" id="history-list">
+                    <!-- Guess history will appear here -->
+                </div>
+            </div>
+            
+            <div class="actions">
+                <button id="hint-btn" class="btn-secondary">
+                    <i class="fas fa-lightbulb"></i> Get Hint
+                </button>
+                <button id="new-game-btn" class="btn-secondary">
+                    <i class="fas fa-redo"></i> New Game
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game variables
+        let randomNumber;
+        let guessCount;
+        let gameOver;
+        let previousGuesses;
+        
+        // DOM Elements
+        const guessInput = document.getElementById('guess-input');
+        const guessBtn = document.getElementById('guess-btn');
+        const feedback = document.getElementById('feedback');
+        const guessCountElement = document.getElementById('guess-count');
+        const gameStatus = document.getElementById('game-status');
+        const historyList = document.getElementById('history-list');
+        const hintBtn = document.getElementById('hint-btn');
+        const newGameBtn = document.getElementById('new-game-btn');
+        
+        // Initialize the game
+        function initGame() {
+            randomNumber = Math.floor(Math.random() * 100) + 1;
+            guessCount = 0;
+            gameOver = false;
+            previousGuesses = [];
+            
+            // Reset UI
+            guessCountElement.textContent = guessCount;
+            gameStatus.textContent = 'Playing';
+            feedback.textContent = 'Enter a number and click Guess to start!';
+            feedback.className = 'feedback';
+            historyList.innerHTML = '';
+            guessInput.value = '';
+            guessInput.disabled = false;
+            guessBtn.disabled = false;
+            
+            console.log('Random number (for testing):', randomNumber);
+        }
+        
+        // Handle guess submission
+        function handleGuess() {
+            if (gameOver) return;
+            
+            const userGuess = parseInt(guessInput.value);
+            
+            // Validate input
+            if (isNaN(userGuess) || userGuess < 1 || userGuess > 100) {
+                feedback.textContent = 'Please enter a valid number between 1 and 100!';
+                feedback.className = 'feedback';
+                guessInput.value = '';
+                guessInput.focus();
+                return;
+            }
+            
+            // Process the guess
+            guessCount++;
+            guessCountElement.textContent = guessCount;
+            previousGuesses.push(userGuess);
+            
+            // Add to history
+            addGuessToHistory(userGuess);
+            
+            // Check the guess
+            if (userGuess === randomNumber) {
+                // Correct guess
+                gameOver = true;
+                feedback.textContent = `🎉 Congratulations! You guessed the number in ${guessCount} ${guessCount === 1 ? 'try' : 'tries'}!`;
+                feedback.className = 'feedback correct celebrate';
+                gameStatus.textContent = 'Won!';
+                guessInput.disabled = true;
+                guessBtn.disabled = true;
+            } else if (userGuess < randomNumber) {
+                // Too low
+                feedback.textContent = '📈 Too low! Try a higher number.';
+                feedback.className = 'feedback low';
+            } else {
+                // Too high
+                feedback.textContent = '📉 Too high! Try a lower number.';
+                feedback.className = 'feedback high';
+            }
+            
+            // Clear input and focus for next guess
+            guessInput.value = '';
+            guessInput.focus();
+        }
+        
+        // Add guess to history display
+        function addGuessToHistory(guess) {
+            const guessBubble = document.createElement('div');
+            
+            if (guess === randomNumber) {
+                guessBubble.className = 'guess-bubble correct';
+                guessBubble.innerHTML = `<i class="fas fa-check"></i> ${guess}`;
+            } else if (guess < randomNumber) {
+                guessBubble.className = 'guess-bubble low';
+                guessBubble.innerHTML = `<i class="fas fa-arrow-up"></i> ${guess}`;
+            } else {
+                guessBubble.className = 'guess-bubble high';
+                guessBubble.innerHTML = `<i class="fas fa-arrow-down"></i> ${guess}`;
+            }
+            
+            historyList.appendChild(guessBubble);
+            historyList.scrollTop = historyList.scrollHeight;
+        }
+        
+        // Provide a hint
+        function provideHint() {
+            if (gameOver || previousGuesses.length === 0) {
+                feedback.textContent = 'Make at least one guess to get a hint!';
+                feedback.className = 'feedback';
+                return;
+            }
+            
+            const lastGuess = previousGuesses[previousGuesses.length - 1];
+            const difference = Math.abs(randomNumber - lastGuess);
+            
+            let hintMessage;
+            if (difference <= 5) {
+                hintMessage = "You're very close!";
+            } else if (difference <= 15) {
+                hintMessage = "You're getting warm!";
+            } else if (difference <= 30) {
+                hintMessage = "You're quite far away.";
+            } else {
+                hintMessage = "You're very far from the number.";
+            }
+            
+            feedback.textContent = `💡 Hint: ${hintMessage}`;
+            feedback.className = 'feedback';
+        }
+        
+        // Event Listeners
+        guessBtn.addEventListener('click', handleGuess);
+        
+        guessInput.addEventListener('keyup', (e) => {
+            if (e.key === 'Enter') {
+                handleGuess();
+            }
+        });
+        
+        hintBtn.addEventListener('click', provideHint);
+        
+        newGameBtn.addEventListener('click', () => {
+            initGame();
+            feedback.textContent = 'New game started! Guess a number between 1 and 100.';
+            feedback.className = 'feedback pulse';
+        });
+        
+        // Initialize the game when page loads
+        document.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>
